@@ -1,8 +1,8 @@
 // ABOUTME: Detects numeric and written numbers in text
 // ABOUTME: Excludes dates, times, URLs, and other technical identifiers
 
-const { WRITTEN_TO_NUMERIC: EN_WRITTEN_TO_NUMERIC } = require('../data/english-numbers.js');
-const { WRITTEN_TO_NUMERIC: FI_WRITTEN_TO_NUMERIC } = require('../data/finnish-numbers.js');
+import { WRITTEN_TO_NUMERIC as EN_WRITTEN_TO_NUMERIC } from '../data/english-numbers.js';
+import { WRITTEN_TO_NUMERIC as FI_WRITTEN_TO_NUMERIC } from '../data/finnish-numbers.js';
 
 function detectNumericNumbers(text) {
   const matches = [];
@@ -259,10 +259,5 @@ function detectNumbers(text, options = {}) {
   return allMatches;
 }
 
-module.exports = {
-  detectNumericNumbers,
-  detectWrittenNumbers,
-  isExcludedContext,
-  detectNumbers
-};
+export { detectNumericNumbers, detectWrittenNumbers, isExcludedContext, detectNumbers };
 

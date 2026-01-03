@@ -1,4 +1,4 @@
-const { preserveFormat, preserveUnits } = require('../../content/formatter.js');
+const { preserveFormat, preserveUnits, convertToWritten } = require('../../content/formatter.js');
 
 test('preserveFormat preserves comma thousand separator', () => {
   expect(preserveFormat('1,000', 3247)).toBe('3,247');
@@ -30,5 +30,29 @@ test('preserveUnits preserves currency with word', () => {
 
 test('preserveUnits preserves time units', () => {
   expect(preserveUnits('30 years old', 65)).toBe('65 years old');
+});
+
+test('convertToWritten converts 5 to five', () => {
+  expect(convertToWritten(5, 'en')).toBe('five');
+});
+
+test('convertToWritten converts 42 to forty-two', () => {
+  expect(convertToWritten(42, 'en')).toBe('forty-two');
+});
+
+test('convertToWritten converts 3 to kolme', () => {
+  expect(convertToWritten(3, 'fi')).toBe('kolme');
+});
+
+test('convertToWritten converts 15 to viisitoista', () => {
+  expect(convertToWritten(15, 'fi')).toBe('viisitoista');
+});
+
+test('convertToWritten handles edge case 0', () => {
+  expect(convertToWritten(0, 'en')).toBe('zero');
+});
+
+test('convertToWritten handles edge case 100', () => {
+  expect(convertToWritten(100, 'en')).toBe('hundred');
 });
 

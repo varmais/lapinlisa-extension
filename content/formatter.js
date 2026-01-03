@@ -1,6 +1,9 @@
 // ABOUTME: Preserves formatting when replacing numbers
 // ABOUTME: Handles units, currency, and written number conversions
 
+const { NUMERIC_TO_WRITTEN: EN_NUMERIC_TO_WRITTEN } = require('../data/english-numbers.js');
+const { NUMERIC_TO_WRITTEN: FI_NUMERIC_TO_WRITTEN } = require('../data/finnish-numbers.js');
+
 function preserveFormat(originalText, newValue) {
   // Detect decimal places
   const decimalMatch = originalText.match(/\.(\d+)/);
@@ -75,8 +78,26 @@ function preserveUnits(originalText, newValue) {
   }
 }
 
+function convertToWritten(value, language) {
+  const dictionary = language === 'fi' ? FI_NUMERIC_TO_WRITTEN : EN_NUMERIC_TO_WRITTEN;
+  
+  // Round to integer for written conversion
+  const intValue = Math.round(value);
+  
+  // Check if we have a direct mapping (0-100, 1000, 1000000)
+  if (dictionary[intValue] !== undefined) {
+    return dictionary[intValue];
+  }
+  
+  // For values > 100 but < 1000, we'd need to handle "one hundred twenty-three"
+  // But the plan says to keep it to 0-100 for now, so return the numeric value as string
+  // if not found in dictionary
+  return String(intValue);
+}
+
 module.exports = {
   preserveFormat,
-  preserveUnits
+  preserveUnits,
+  convertToWritten
 };
 

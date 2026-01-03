@@ -57,8 +57,11 @@ function processTextNode(textNode) {
   const replacements = [];
   
   for (const detected of detectedNumbers) {
-    // Create cache key from number value and surrounding context
-    const cacheKey = `${detected.value}_${detected.context.before.slice(-10)}_${detected.context.after.slice(0, 10)}`;
+    // Create cache key from number value, position, and surrounding context
+    // Include more context (30 chars) and position to prevent collisions
+    const beforeContext = detected.context.before.slice(-30);
+    const afterContext = detected.context.after.slice(0, 30);
+    const cacheKey = `${detected.value}_${detected.position.startIndex}_${beforeContext}_${afterContext}`;
     
     // Check cache first
     let context = contextCache.get(cacheKey);
@@ -73,7 +76,11 @@ function processTextNode(textNode) {
       contextCache.set(cacheKey, context);
     }
     
-    const exaggeratedValue = exaggerate(detected, context);
+    // Extract decimal places from original text for precision preservation
+    const decimalMatch = detected.originalText.match(/[.,](\d+)/);
+    const decimalPlaces = decimalMatch ? decimalMatch[1].length : null;
+    
+    const exaggeratedValue = exaggerate(detected, context, decimalPlaces);
     const formatted = formatNumber(detected, exaggeratedValue);
     
     replacements.push({

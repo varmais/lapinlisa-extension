@@ -25,11 +25,43 @@ function detectNumericNumbers(text) {
   let match;
   
   while ((match = NUMERIC_PATTERN.exec(text)) !== null) {
+    const matchedText = match[0];
+    let value;
+    
+    // Handle thousand separators vs decimal separators
+    // US format: "1,234.56" (comma = thousand, period = decimal)
+    // European format: "1.234,56" (period = thousand, comma = decimal)
+    // We detect based on pattern: if comma is followed by exactly 3 digits, it's likely a thousand separator
+    // If comma is followed by 1-2 digits, it's likely a decimal separator
+    
+    if (matchedText.includes(',')) {
+      // Split by comma to analyze
+      const parts = matchedText.split(',');
+      const lastPart = parts[parts.length - 1];
+      
+      // If last part after comma is 3 digits, it's likely a thousand separator
+      // If last part is 1-2 digits, it's likely a decimal separator
+      if (lastPart.length === 3 && /^\d{3}$/.test(lastPart) && parts.length > 1) {
+        // Thousand separator: remove all commas
+        value = parseFloat(matchedText.replace(/,/g, ''));
+      } else if (lastPart.length <= 2 && /^\d{1,2}$/.test(lastPart)) {
+        // Decimal separator: replace comma with dot
+        value = parseFloat(matchedText.replace(',', '.'));
+      } else {
+        // Ambiguous case: try thousand separator first (US format is more common)
+        // Remove commas and parse
+        value = parseFloat(matchedText.replace(/,/g, ''));
+      }
+    } else {
+      // No comma, parse normally
+      value = parseFloat(matchedText);
+    }
+    
     matches.push({
-      value: parseFloat(match[0].replace(',', '.')),
-      originalText: match[0],
+      value: value,
+      originalText: matchedText,
       startIndex: match.index,
-      endIndex: match.index + match[0].length
+      endIndex: match.index + matchedText.length
     });
   }
   

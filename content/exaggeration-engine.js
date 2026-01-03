@@ -101,12 +101,12 @@ function applyConstraints(result, rule, decimalPlaces = null) {
   return result;
 }
 
-function exaggerate(detectedNumber, context) {
+function exaggerate(detectedNumber, context, decimalPlaces = null) {
   const rule = selectRule(context);
   const magnitude = context.magnitude;
   const multiplier = calculateMultiplier(rule, magnitude, detectedNumber.value);
   let result = detectedNumber.value * multiplier;
-  result = applyConstraints(result, rule);
+  result = applyConstraints(result, rule, decimalPlaces);
   return result;
 }
 

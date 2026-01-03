@@ -38,7 +38,45 @@ function preserveFormat(originalText, newValue) {
   return formatted;
 }
 
+function preserveUnits(originalText, newValue) {
+  // Extract units/currency from original text
+  // Remove the number part to get the unit part
+  const numberPattern = /[\d.,\s]+/;
+  const numberMatch = originalText.match(numberPattern);
+  
+  if (!numberMatch) {
+    return String(newValue);
+  }
+  
+  const numberPart = numberMatch[0];
+  const unitPart = originalText.replace(numberPart, '').trim();
+  
+  if (!unitPart) {
+    return String(newValue);
+  }
+  
+  // Determine spacing - check if there was a space between number and unit
+  const hasSpace = originalText.includes(numberPart + ' ') || 
+                   originalText.includes(' ' + numberPart);
+  
+  // Currency symbols typically don't have space
+  const currencySymbols = ['€', '$', '£'];
+  const isCurrency = currencySymbols.some(symbol => unitPart.includes(symbol));
+  
+  if (isCurrency && originalText.startsWith(unitPart)) {
+    // Currency before number: €50
+    return unitPart + newValue;
+  } else if (isCurrency && originalText.endsWith(unitPart)) {
+    // Currency after number: 50€
+    return newValue + unitPart;
+  } else {
+    // Unit after number with space: 50 km/h
+    return newValue + ' ' + unitPart;
+  }
+}
+
 module.exports = {
-  preserveFormat
+  preserveFormat,
+  preserveUnits
 };
 

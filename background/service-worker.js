@@ -13,7 +13,33 @@ chrome.action.onClicked.addListener(async (tab) => {
   // Save state
   await chrome.storage.session.set({ [key]: newState });
   
+  // Notify content script of state change
+  try {
+    await chrome.tabs.sendMessage(tab.id, {
+      action: 'toggle',
+      enabled: newState
+    });
+  } catch (error) {
+    // Content script might not be loaded yet, that's okay
+    console.log('Could not send message to content script:', error);
+  }
+  
   // Update icon (placeholder for now)
   console.log('Extension toggled for tab:', tab.id, 'New state:', newState);
+});
+
+// Handle state queries from content script
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'getState') {
+    const tabId = sender.tab?.id;
+    if (tabId) {
+      const key = `tab_${tabId}`;
+      chrome.storage.session.get([key], (result) => {
+        sendResponse({enabled: result[key] ?? true});
+      });
+      return true; // Keep channel open for async response
+    }
+  }
+  return false;
 });
 

@@ -120,8 +120,35 @@ function processPage() {
   }
 }
 
+async function isExtensionEnabled() {
+  return new Promise((resolve) => {
+    chrome.runtime.sendMessage({action: 'getState'}, (response) => {
+      resolve(response?.enabled ?? true);
+    });
+  });
+}
+
 console.log('Lapinlisä content script loaded');
 
-// Check if extension is enabled for this tab
-// TODO: Query background script for state
-// TODO: If enabled, process page
+// Initialize extension
+(async () => {
+  const enabled = await isExtensionEnabled();
+  if (enabled) {
+    processPage();
+    setupMutationObserver();
+  }
+})();
+
+// Listen for state change messages from background
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'toggle') {
+    if (message.enabled) {
+      processPage();
+      setupMutationObserver();
+    } else {
+      if (observer) {
+        observer.disconnect();
+      }
+    }
+  }
+});

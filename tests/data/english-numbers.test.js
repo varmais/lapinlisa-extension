@@ -1,4 +1,4 @@
-const { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } = require('../../data/english-numbers.js');
+import { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } from '../../data/english-numbers.js';
 
 test('WRITTEN_TO_NUMERIC maps one to 1', () => {
   expect(WRITTEN_TO_NUMERIC['one']).toBe(1);

@@ -1,4 +1,4 @@
-const { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } = require('../../data/finnish-numbers.js');
+import { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } from '../../data/finnish-numbers.js';
 
 test('WRITTEN_TO_NUMERIC maps yksi to 1', () => {
   expect(WRITTEN_TO_NUMERIC['yksi']).toBe(1);

@@ -1,4 +1,4 @@
-const { findKeywords, classifyMagnitude, analyzeContext } = require('../../content/context-analyzer.js');
+import { findKeywords, classifyMagnitude, analyzeContext } from '../../content/context-analyzer.js';
 
 test('findKeywords finds speed keyword', () => {
   const match = { startIndex: 20, endIndex: 22 };

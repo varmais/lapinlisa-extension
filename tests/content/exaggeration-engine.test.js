@@ -1,4 +1,4 @@
-const { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints, exaggerate } = require('../../content/exaggeration-engine.js');
+import { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints, exaggerate } from '../../content/exaggeration-engine.js';
 
 test('EXAGGERATION_RULES.speed.minMultiplier is 2.0', () => {
   expect(EXAGGERATION_RULES.speed.minMultiplier).toBe(2.0);

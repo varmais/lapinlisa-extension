@@ -1,4 +1,4 @@
-const { preserveFormat, preserveUnits, convertToWritten, convertWrittenNumber, formatNumber } = require('../../content/formatter.js');
+import { preserveFormat, preserveUnits, convertToWritten, convertWrittenNumber, formatNumber } from '../../content/formatter.js';
 
 test('preserveFormat preserves comma thousand separator', () => {
   expect(preserveFormat('1,000', 3247)).toBe('3,247');

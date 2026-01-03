@@ -6,6 +6,8 @@ const { analyzeContext } = require('./context-analyzer.js');
 const { exaggerate } = require('./exaggeration-engine.js');
 const { formatNumber } = require('./formatter.js');
 
+const processedNodes = new WeakSet();
+
 function processTextNode(textNode) {
   const text = textNode.textContent;
   const detectedNumbers = detectNumbers(text);
@@ -74,9 +76,15 @@ function getAllTextNodes(root) {
 function processPage() {
   const textNodes = getAllTextNodes(document.body);
   for (const textNode of textNodes) {
+    // Skip if already processed
+    if (processedNodes.has(textNode)) {
+      continue;
+    }
+    
     const replacements = processTextNode(textNode);
     if (replacements.length > 0) {
       replaceInTextNode(textNode, replacements);
+      processedNodes.add(textNode);
     }
   }
 }

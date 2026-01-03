@@ -53,3 +53,7 @@ if (watch) {
   console.log('Content script bundled successfully');
 }
 
+// Copy background service worker (standalone, no imports)
+copyFileSync('background/service-worker.js', 'dist/background/service-worker.js');
+console.log('Background service worker copied successfully');
+

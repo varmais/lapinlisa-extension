@@ -76,3 +76,21 @@ test('isExcludedContext excludes numbers near month names', () => {
   expect(result).toBe(true);
 });
 
+test('isExcludedContext excludes time numbers', () => {
+  const match = { value: 3, startIndex: 9, endIndex: 10 };
+  const result = isExcludedContext('Time is 3:45 PM', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext excludes 24-hour time numbers', () => {
+  const match = { value: 14, startIndex: 12, endIndex: 14 };
+  const result = isExcludedContext('Meeting at 14:30', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext does not exclude regular numbers', () => {
+  const match = { value: 50, startIndex: 0, endIndex: 2 };
+  const result = isExcludedContext('50 items', match);
+  expect(result).toBe(false);
+});
+

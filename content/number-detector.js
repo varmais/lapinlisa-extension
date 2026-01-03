@@ -51,6 +51,13 @@ const DATE_PATTERNS = [
   /\d{4}-\d{2}-\d{2}/,          // 2024-01-15
 ];
 
+const TIME_PATTERNS = [
+  /\d{1,2}:\d{2}(:\d{2})?/,     // 3:45 or 3:45:12
+  /\d{1,2}:\d{2}\s*(AM|PM)/i,   // 3:45 PM
+];
+
+const TIME_WORDS = ['am', 'pm', 'o\'clock', 'oclock'];
+
 const MONTH_NAMES = [
   'january', 'february', 'march', 'april', 'may', 'june',
   'july', 'august', 'september', 'october', 'november', 'december',
@@ -86,6 +93,25 @@ function isExcludedContext(text, match, contextWindow = 20) {
       const numberIndexInContext = match.startIndex - start;
       const distance = Math.abs(monthIndex - numberIndexInContext);
       if (distance < 15) {
+        return true;
+      }
+    }
+  }
+  
+  // Check for time patterns
+  for (const pattern of TIME_PATTERNS) {
+    if (pattern.test(context)) {
+      return true;
+    }
+  }
+  
+  // Check for time-related words
+  for (const timeWord of TIME_WORDS) {
+    if (contextLower.includes(timeWord)) {
+      const timeWordIndex = contextLower.indexOf(timeWord);
+      const numberIndexInContext = match.startIndex - start;
+      const distance = Math.abs(timeWordIndex - numberIndexInContext);
+      if (distance < 10) {
         return true;
       }
     }

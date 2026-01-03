@@ -19,15 +19,7 @@
   },
   "content_scripts": [{
     "matches": ["<all_urls>"],
-    "js": [
-      "data/english-numbers.js",
-      "data/finnish-numbers.js",
-      "content/number-detector.js",
-      "content/context-analyzer.js",
-      "content/exaggeration-engine.js",
-      "content/formatter.js",
-      "content/content-script.js"
-    ],
+    "js": ["content/content-script.js"],
     "type": "module",
     "run_at": "document_idle"
   }]

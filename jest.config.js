@@ -1,6 +1,8 @@
-module.exports = {
+export default {
   testEnvironment: 'node',
   testMatch: ['**/*.test.js'],
-  coverageDirectory: 'coverage/'
+  coverageDirectory: 'coverage/',
+  extensionsToTreatAsEsm: ['.js'],
+  transform: {}
 };
 

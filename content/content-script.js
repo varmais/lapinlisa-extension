@@ -53,6 +53,10 @@ function setupMutationObserver() {
 
 function processTextNode(textNode) {
   const text = textNode.textContent;
+  if (!text || text.trim().length === 0) {
+    return [];
+  }
+  
   const detectedNumbers = detectNumbers(text);
   const replacements = [];
   
@@ -175,32 +179,73 @@ function processBatch(textNodes, startIndex, batchSize = 50) {
 }
 
 function processPage() {
+  if (!document.body) {
+    console.warn('Lapinlisä: document.body not available yet');
+    return;
+  }
+  
   const textNodes = getAllTextNodes(document.body);
+  console.log('Lapinlisä: Found', textNodes.length, 'text nodes to process');
   
   // Process in batches to avoid blocking the main thread
   if (textNodes.length > 0) {
     processBatch(textNodes, 0, 50);
+  } else {
+    console.warn('Lapinlisä: No text nodes found on page');
   }
 }
 
 async function isExtensionEnabled() {
   return new Promise((resolve) => {
     chrome.runtime.sendMessage({action: 'getState'}, (response) => {
-      resolve(response?.enabled ?? true);
+      if (chrome.runtime.lastError) {
+        // If there's an error (e.g., background not ready), default to enabled
+        console.log('Lapinlisä: Could not query background state, defaulting to enabled:', chrome.runtime.lastError.message);
+        resolve(true);
+      } else {
+        resolve(response?.enabled ?? true);
+      }
     });
   });
 }
 
 console.log('Lapinlisä content script loaded');
 
-// Initialize extension
-(async () => {
-  const enabled = await isExtensionEnabled();
-  if (enabled) {
-    processPage();
-    setupMutationObserver();
+// Initialize extension when DOM is ready
+function initializeExtension() {
+  // Ensure document.body exists
+  if (!document.body) {
+    // Wait for DOM to be ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeExtension);
+      return;
+    }
   }
-})();
+  
+  (async () => {
+    try {
+      const enabled = await isExtensionEnabled();
+      console.log('Lapinlisä: Extension enabled:', enabled);
+      if (enabled) {
+        processPage();
+        setupMutationObserver();
+      }
+    } catch (error) {
+      console.error('Lapinlisä: Error initializing extension:', error);
+      // Try to process anyway if there's an error
+      processPage();
+      setupMutationObserver();
+    }
+  })();
+}
+
+// Start initialization
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeExtension);
+} else {
+  // DOM is already ready
+  initializeExtension();
+}
 
 // Listen for state change messages from background
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

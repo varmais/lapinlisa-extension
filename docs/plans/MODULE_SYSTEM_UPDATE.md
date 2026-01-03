@@ -606,11 +606,12 @@ export default {
 
 **Steps:**
 1. **Systematically check each file** from the list above:
-   - Open each file
-   - Look for `require(` statements
-   - Look for `module.exports` statements
-   - Verify all imports use `import` syntax
-   - Verify all exports use `export` syntax
+   - Open each file in your editor
+   - Search for `require(` (case-sensitive)
+   - Search for `module.exports` (case-sensitive)
+   - Verify all imports use `import` syntax (not `require()`)
+   - Verify all exports use `export` syntax (not `module.exports`)
+   - Check both the beginning (imports) and end (exports) of each file
 
 2. **Use grep to find any remaining CommonJS:**
    ```bash
@@ -620,6 +621,24 @@ export default {
    # Search for module.exports (excluding node_modules and .git)
    find . -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" -exec grep -l "module.exports" {} \;
    ```
+
+3. **Verify each file individually** (use this checklist):
+   - [ ] `content/content-script.js` - uses `import` statements, no `require()` or `module.exports`
+   - [ ] `content/number-detector.js` - uses `import` and `export`, no CommonJS
+   - [ ] `content/context-analyzer.js` - uses `export`, no `module.exports`
+   - [ ] `content/exaggeration-engine.js` - uses `export`, no `module.exports`
+   - [ ] `content/formatter.js` - uses `import` and `export`, no CommonJS
+   - [ ] `data/english-numbers.js` - uses `export const`, no `module.exports`
+   - [ ] `data/finnish-numbers.js` - uses `export const`, no `module.exports`
+   - [ ] `background/service-worker.js` - check if it uses modules (if not, no conversion needed)
+   - [ ] `jest.config.js` - uses `export default`, no `module.exports`
+   - [ ] `tests/example.test.js` - check if it needs imports (if standalone test, may not need conversion)
+   - [ ] `tests/data/english-numbers.test.js` - uses `import`, no `require()`
+   - [ ] `tests/data/finnish-numbers.test.js` - uses `import`, no `require()`
+   - [ ] `tests/content/number-detector.test.js` - uses `import`, no `require()`
+   - [ ] `tests/content/context-analyzer.test.js` - uses `import`, no `require()`
+   - [ ] `tests/content/exaggeration-engine.test.js` - uses `import`, no `require()`
+   - [ ] `tests/content/formatter.test.js` - uses `import`, no `require()`
 
 3. **For each file found with CommonJS:**
    - Convert `require()` to `import` statements

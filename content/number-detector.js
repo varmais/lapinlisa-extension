@@ -4,12 +4,27 @@
 import { WRITTEN_TO_NUMERIC as EN_WRITTEN_TO_NUMERIC } from '../data/english-numbers.js';
 import { WRITTEN_TO_NUMERIC as FI_WRITTEN_TO_NUMERIC } from '../data/finnish-numbers.js';
 
+// Pre-compile regex patterns for performance
+const NUMERIC_PATTERN = /\d+([.,]\d+)?/g;
+
+// Pre-compile written number patterns for each language
+const EN_WRITTEN_PATTERN = (() => {
+  const words = Object.keys(EN_WRITTEN_TO_NUMERIC);
+  return new RegExp(`\\b(${words.join('|')})\\b`, 'gi');
+})();
+
+const FI_WRITTEN_PATTERN = (() => {
+  const words = Object.keys(FI_WRITTEN_TO_NUMERIC);
+  return new RegExp(`\\b(${words.join('|')})\\b`, 'gi');
+})();
+
 function detectNumericNumbers(text) {
   const matches = [];
-  const regex = /\d+([.,]\d+)?/g;
+  // Reset regex lastIndex to ensure fresh matching
+  NUMERIC_PATTERN.lastIndex = 0;
   let match;
   
-  while ((match = regex.exec(text)) !== null) {
+  while ((match = NUMERIC_PATTERN.exec(text)) !== null) {
     matches.push({
       value: parseFloat(match[0].replace(',', '.')),
       originalText: match[0],
@@ -23,11 +38,11 @@ function detectNumericNumbers(text) {
 
 function detectWrittenNumbers(text, language = 'en') {
   const dictionary = language === 'fi' ? FI_WRITTEN_TO_NUMERIC : EN_WRITTEN_TO_NUMERIC;
+  const pattern = language === 'fi' ? FI_WRITTEN_PATTERN : EN_WRITTEN_PATTERN;
   const matches = [];
   
-  // Create regex pattern with word boundaries for all dictionary keys
-  const words = Object.keys(dictionary);
-  const pattern = new RegExp(`\\b(${words.join('|')})\\b`, 'gi');
+  // Reset regex lastIndex to ensure fresh matching
+  pattern.lastIndex = 0;
   
   let match;
   while ((match = pattern.exec(text)) !== null) {

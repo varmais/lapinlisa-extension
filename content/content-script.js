@@ -8,6 +8,10 @@ import { formatNumber } from './formatter.js';
 
 const processedNodes = new WeakSet();
 
+// Cache for context analysis results (key: text pattern, value: context)
+const contextCache = new Map();
+const MAX_CACHE_SIZE = 1000;
+
 let observer;
 let debounceTimer;
 
@@ -53,7 +57,22 @@ function processTextNode(textNode) {
   const replacements = [];
   
   for (const detected of detectedNumbers) {
-    const context = analyzeContext(detected);
+    // Create cache key from number value and surrounding context
+    const cacheKey = `${detected.value}_${detected.context.before.slice(-10)}_${detected.context.after.slice(0, 10)}`;
+    
+    // Check cache first
+    let context = contextCache.get(cacheKey);
+    if (!context) {
+      context = analyzeContext(detected);
+      // Limit cache size to prevent memory issues
+      if (contextCache.size >= MAX_CACHE_SIZE) {
+        // Remove oldest entry (simple FIFO)
+        const firstKey = contextCache.keys().next().value;
+        contextCache.delete(firstKey);
+      }
+      contextCache.set(cacheKey, context);
+    }
+    
     const exaggeratedValue = exaggerate(detected, context);
     const formatted = formatNumber(detected, exaggeratedValue);
     
@@ -114,9 +133,13 @@ function getAllTextNodes(root) {
   return textNodes;
 }
 
-function processPage() {
-  const textNodes = getAllTextNodes(document.body);
-  for (const textNode of textNodes) {
+// Process text nodes in batches to avoid blocking
+function processBatch(textNodes, startIndex, batchSize = 50) {
+  const endIndex = Math.min(startIndex + batchSize, textNodes.length);
+  
+  for (let i = startIndex; i < endIndex; i++) {
+    const textNode = textNodes[i];
+    
     // Skip if already processed
     if (processedNodes.has(textNode)) {
       continue;
@@ -127,6 +150,29 @@ function processPage() {
       replaceInTextNode(textNode, replacements);
       processedNodes.add(textNode);
     }
+  }
+  
+  // Continue with next batch if there are more nodes
+  if (endIndex < textNodes.length) {
+    // Use requestIdleCallback if available, otherwise setTimeout
+    if (window.requestIdleCallback) {
+      requestIdleCallback(() => {
+        processBatch(textNodes, endIndex, batchSize);
+      }, { timeout: 1000 });
+    } else {
+      setTimeout(() => {
+        processBatch(textNodes, endIndex, batchSize);
+      }, 0);
+    }
+  }
+}
+
+function processPage() {
+  const textNodes = getAllTextNodes(document.body);
+  
+  // Process in batches to avoid blocking the main thread
+  if (textNodes.length > 0) {
+    processBatch(textNodes, 0, 50);
   }
 }
 

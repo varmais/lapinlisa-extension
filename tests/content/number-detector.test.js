@@ -94,3 +94,21 @@ test('isExcludedContext does not exclude regular numbers', () => {
   expect(result).toBe(false);
 });
 
+test('isExcludedContext excludes numbers in URLs', () => {
+  const match = { value: 123, startIndex: 28, endIndex: 31 };
+  const result = isExcludedContext('Visit https://example.com/page123', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext excludes ID numbers', () => {
+  const match = { value: 12345, startIndex: 4, endIndex: 9 };
+  const result = isExcludedContext('ID: 12345', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext does not exclude regular price numbers', () => {
+  const match = { value: 50, startIndex: 10, endIndex: 12 };
+  const result = isExcludedContext('Price is 50', match);
+  expect(result).toBe(false);
+});
+

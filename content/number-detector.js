@@ -58,6 +58,16 @@ const TIME_PATTERNS = [
 
 const TIME_WORDS = ['am', 'pm', 'o\'clock', 'oclock'];
 
+const URL_PATTERNS = [
+  /https?:\/\//i,
+  /www\./i
+];
+
+const ID_PATTERNS = [
+  /\bid\s*[:=]\s*\d+/i,
+  /\bid\s+\d+/i
+];
+
 const MONTH_NAMES = [
   'january', 'february', 'march', 'april', 'may', 'june',
   'july', 'august', 'september', 'october', 'november', 'december',
@@ -114,6 +124,20 @@ function isExcludedContext(text, match, contextWindow = 20) {
       if (distance < 10) {
         return true;
       }
+    }
+  }
+  
+  // Check for URL patterns
+  for (const pattern of URL_PATTERNS) {
+    if (pattern.test(context)) {
+      return true;
+    }
+  }
+  
+  // Check for ID patterns
+  for (const pattern of ID_PATTERNS) {
+    if (pattern.test(context)) {
+      return true;
     }
   }
   

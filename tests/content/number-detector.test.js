@@ -1,4 +1,4 @@
-const { detectNumericNumbers, detectWrittenNumbers, isExcludedContext, detectNumbers } = require('../../content/number-detector.js');
+import { detectNumericNumbers, detectWrittenNumbers, isExcludedContext, detectNumbers } from '../../content/number-detector.js';
 
 test('detectNumericNumbers finds number in text', () => {
   const result = detectNumericNumbers('The car was driving 50 km/h');

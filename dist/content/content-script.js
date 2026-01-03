@@ -526,9 +526,8 @@ function analyzeContext(detectedNumber) {
 // content/exaggeration-engine.js
 var EXAGGERATION_RULES = {
   speed: {
-    minMultiplier: 2,
-    maxMultiplier: 4,
-    maxValue: 300,
+    minMultiplier: 10,
+    maxMultiplier: 20,
     magnitudeAdjustment: {
       small: 0.5,
       medium: 0.2,
@@ -536,9 +535,9 @@ var EXAGGERATION_RULES = {
     }
   },
   age: {
-    minMultiplier: 1.5,
-    maxMultiplier: 2.5,
-    maxValue: 120,
+    minMultiplier: 5,
+    maxMultiplier: 10,
+    maxValue: 2e3,
     magnitudeAdjustment: {
       small: 0.3,
       medium: 0.1,
@@ -546,8 +545,8 @@ var EXAGGERATION_RULES = {
     }
   },
   price: {
-    minMultiplier: 2,
-    maxMultiplier: 3.5,
+    minMultiplier: 10,
+    maxMultiplier: 50,
     magnitudeAdjustment: {
       small: 0.8,
       medium: 0.3,
@@ -555,9 +554,9 @@ var EXAGGERATION_RULES = {
     }
   },
   quantity: {
-    minMultiplier: 2.5,
-    maxMultiplier: 5,
-    maxValue: 50,
+    minMultiplier: 10,
+    maxMultiplier: 100,
+    maxValue: 1e6,
     magnitudeAdjustment: {
       small: 1,
       medium: 0.5,
@@ -565,8 +564,8 @@ var EXAGGERATION_RULES = {
     }
   },
   distance: {
-    minMultiplier: 2,
-    maxMultiplier: 4,
+    minMultiplier: 10,
+    maxMultiplier: 50,
     magnitudeAdjustment: {
       small: 0.5,
       medium: 0.2,
@@ -574,8 +573,8 @@ var EXAGGERATION_RULES = {
     }
   },
   general: {
-    minMultiplier: 1.8,
-    maxMultiplier: 3,
+    minMultiplier: 5,
+    maxMultiplier: 20,
     magnitudeAdjustment: {
       small: 0.6,
       medium: 0.2,

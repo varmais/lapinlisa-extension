@@ -3,9 +3,8 @@
 
 const EXAGGERATION_RULES = {
   speed: {
-    minMultiplier: 2.0,
-    maxMultiplier: 4.0,
-    maxValue: 300,
+    minMultiplier: 10.0,
+    maxMultiplier: 20.0,
     magnitudeAdjustment: {
       small: 0.5,
       medium: 0.2,
@@ -13,9 +12,9 @@ const EXAGGERATION_RULES = {
     }
   },
   age: {
-    minMultiplier: 1.5,
-    maxMultiplier: 2.5,
-    maxValue: 120,
+    minMultiplier: 5.0,
+    maxMultiplier: 10.0,
+    maxValue: 2000,
     magnitudeAdjustment: {
       small: 0.3,
       medium: 0.1,
@@ -23,8 +22,8 @@ const EXAGGERATION_RULES = {
     }
   },
   price: {
-    minMultiplier: 2.0,
-    maxMultiplier: 3.5,
+    minMultiplier: 10.0,
+    maxMultiplier: 50.0,
     magnitudeAdjustment: {
       small: 0.8,
       medium: 0.3,
@@ -32,9 +31,9 @@ const EXAGGERATION_RULES = {
     }
   },
   quantity: {
-    minMultiplier: 2.5,
-    maxMultiplier: 5.0,
-    maxValue: 50,
+    minMultiplier: 10.0,
+    maxMultiplier: 100.0,
+    maxValue: 1000000,
     magnitudeAdjustment: {
       small: 1.0,
       medium: 0.5,
@@ -42,8 +41,8 @@ const EXAGGERATION_RULES = {
     }
   },
   distance: {
-    minMultiplier: 2.0,
-    maxMultiplier: 4.0,
+    minMultiplier: 10.0,
+    maxMultiplier: 50.0,
     magnitudeAdjustment: {
       small: 0.5,
       medium: 0.2,
@@ -51,8 +50,8 @@ const EXAGGERATION_RULES = {
     }
   },
   general: {
-    minMultiplier: 1.8,
-    maxMultiplier: 3.0,
+    minMultiplier: 5.0,
+    maxMultiplier: 20.0,
     magnitudeAdjustment: {
       small: 0.6,
       medium: 0.2,
@@ -68,13 +67,13 @@ function selectRule(context) {
 
 function calculateMultiplier(rule, magnitude, originalValue) {
   // Base multiplier: random between minMultiplier and maxMultiplier
-  const baseMultiplier = rule.minMultiplier + 
+  const baseMultiplier = rule.minMultiplier +
     (Math.random() * (rule.maxMultiplier - rule.minMultiplier));
-  
+
   // Add magnitude adjustment
   const adjustment = rule.magnitudeAdjustment[magnitude] || 0;
   const multiplier = baseMultiplier + adjustment;
-  
+
   return multiplier;
 }
 
@@ -83,7 +82,7 @@ function applyConstraints(result, rule, decimalPlaces = null) {
   if (rule.maxValue !== undefined && result > rule.maxValue) {
     result = rule.maxValue;
   }
-  
+
   // Round to appropriate precision
   if (decimalPlaces !== null && decimalPlaces >= 0) {
     // Preserve decimal places for prices
@@ -92,12 +91,12 @@ function applyConstraints(result, rule, decimalPlaces = null) {
     // Round to integer for counts/quantities
     result = Math.round(result);
   }
-  
+
   // Ensure result is positive
   if (result < 0) {
     result = 0;
   }
-  
+
   return result;
 }
 

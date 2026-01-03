@@ -55,13 +55,18 @@ function preserveUnits(originalText, newValue) {
   }
   
   const numberPart = numberMatch[0];
+  const trimmedNumberPart = numberPart.trim();
   const unitPart = originalText.replace(numberPart, '').trim();
   
   if (!unitPart) {
     return newValueStr;
   }
   
-  // Currency symbols typically don't have space
+  // Check if there was a space between number and unit
+  const hasSpaceBeforeUnit = originalText.includes(trimmedNumberPart + ' ' + unitPart) ||
+                             originalText.includes(trimmedNumberPart + ' ' + unitPart.trim());
+  
+  // Currency symbols
   const currencySymbols = ['€', '$', '£'];
   const isCurrency = currencySymbols.some(symbol => unitPart.includes(symbol));
   
@@ -69,8 +74,8 @@ function preserveUnits(originalText, newValue) {
     // Currency before number: €50
     return unitPart + newValueStr;
   } else if (isCurrency && originalText.endsWith(unitPart)) {
-    // Currency after number: 50€
-    return newValueStr + unitPart;
+    // Currency after number: 50€ or 50 €
+    return hasSpaceBeforeUnit ? newValueStr + ' ' + unitPart : newValueStr + unitPart;
   } else {
     // Unit after number with space: 50 km/h
     return newValueStr + ' ' + unitPart;

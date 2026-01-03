@@ -35,10 +35,10 @@ const BASIC_NUMBERS = {
   million: 1000000
 };
 
-const WRITTEN_TO_NUMERIC = { ...BASIC_NUMBERS };
+export const WRITTEN_TO_NUMERIC = { ...BASIC_NUMBERS };
 
 // Build reverse mapping for basic numbers
-const NUMERIC_TO_WRITTEN = {};
+export const NUMERIC_TO_WRITTEN = {};
 for (const [word, num] of Object.entries(BASIC_NUMBERS)) {
   if (num <= 100 || num >= 1000) {
     NUMERIC_TO_WRITTEN[num] = word;
@@ -61,9 +61,4 @@ for (let i = 21; i <= 99; i++) {
     NUMERIC_TO_WRITTEN[i] = tensWord;
   }
 }
-
-module.exports = {
-  WRITTEN_TO_NUMERIC,
-  NUMERIC_TO_WRITTEN
-};
 

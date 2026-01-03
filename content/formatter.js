@@ -100,10 +100,25 @@ function convertWrittenNumber(originalWritten, newValue, language) {
   return convertToWritten(newValue, language);
 }
 
+function formatNumber(detectedNumber, exaggeratedValue) {
+  if (detectedNumber.isWritten) {
+    return convertWrittenNumber(
+      detectedNumber.originalText,
+      exaggeratedValue,
+      detectedNumber.language
+    );
+  } else {
+    let formatted = preserveFormat(detectedNumber.originalText, exaggeratedValue);
+    formatted = preserveUnits(detectedNumber.originalText, formatted);
+    return formatted;
+  }
+}
+
 module.exports = {
   preserveFormat,
   preserveUnits,
   convertToWritten,
-  convertWrittenNumber
+  convertWrittenNumber,
+  formatNumber
 };
 

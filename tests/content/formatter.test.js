@@ -1,4 +1,4 @@
-const { preserveFormat, preserveUnits, convertToWritten, convertWrittenNumber } = require('../../content/formatter.js');
+const { preserveFormat, preserveUnits, convertToWritten, convertWrittenNumber, formatNumber } = require('../../content/formatter.js');
 
 test('preserveFormat preserves comma thousand separator', () => {
   expect(preserveFormat('1,000', 3247)).toBe('3,247');
@@ -62,5 +62,35 @@ test('convertWrittenNumber converts three to seventeen', () => {
 
 test('convertWrittenNumber converts kolme to seitsemäntoista', () => {
   expect(convertWrittenNumber('kolme', 17, 'fi')).toBe('seitsemäntoista');
+});
+
+test('formatNumber formats numeric number with units', () => {
+  const detectedNumber = {
+    isWritten: false,
+    originalText: '50 km/h',
+    language: 'en'
+  };
+  const result = formatNumber(detectedNumber, 148);
+  expect(result).toBe('148 km/h');
+});
+
+test('formatNumber formats written number', () => {
+  const detectedNumber = {
+    isWritten: true,
+    originalText: 'three',
+    language: 'en'
+  };
+  const result = formatNumber(detectedNumber, 17);
+  expect(result).toBe('seventeen');
+});
+
+test('formatNumber formats numeric number with currency', () => {
+  const detectedNumber = {
+    isWritten: false,
+    originalText: '€50',
+    language: 'en'
+  };
+  const result = formatNumber(detectedNumber, 127);
+  expect(result).toBe('€127');
 });
 

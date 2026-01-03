@@ -144,9 +144,79 @@ function isExcludedContext(text, match, contextWindow = 20) {
   return false;
 }
 
+function detectNumbers(text, options = {}) {
+  const { language = 'en' } = options;
+  const allMatches = [];
+  
+  // Detect numeric numbers
+  const numericMatches = detectNumericNumbers(text);
+  for (const match of numericMatches) {
+    if (!isExcludedContext(text, match)) {
+      allMatches.push({
+        value: match.value,
+        originalText: match.originalText,
+        isWritten: false,
+        language: language,
+        position: {
+          startIndex: match.startIndex,
+          endIndex: match.endIndex
+        },
+        context: {
+          fullText: text
+        }
+      });
+    }
+  }
+  
+  // Detect written numbers for both languages
+  const enWrittenMatches = detectWrittenNumbers(text, 'en');
+  for (const match of enWrittenMatches) {
+    if (!isExcludedContext(text, match)) {
+      allMatches.push({
+        value: match.value,
+        originalText: match.originalText,
+        isWritten: true,
+        language: 'en',
+        position: {
+          startIndex: match.startIndex,
+          endIndex: match.endIndex
+        },
+        context: {
+          fullText: text
+        }
+      });
+    }
+  }
+  
+  const fiWrittenMatches = detectWrittenNumbers(text, 'fi');
+  for (const match of fiWrittenMatches) {
+    if (!isExcludedContext(text, match)) {
+      allMatches.push({
+        value: match.value,
+        originalText: match.originalText,
+        isWritten: true,
+        language: 'fi',
+        position: {
+          startIndex: match.startIndex,
+          endIndex: match.endIndex
+        },
+        context: {
+          fullText: text
+        }
+      });
+    }
+  }
+  
+  // Sort by position in text
+  allMatches.sort((a, b) => a.position.startIndex - b.position.startIndex);
+  
+  return allMatches;
+}
+
 module.exports = {
   detectNumericNumbers,
   detectWrittenNumbers,
-  isExcludedContext
+  isExcludedContext,
+  detectNumbers
 };
 

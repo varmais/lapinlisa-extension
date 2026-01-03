@@ -1,4 +1,4 @@
-const { detectNumericNumbers, detectWrittenNumbers, isExcludedContext } = require('../../content/number-detector.js');
+const { detectNumericNumbers, detectWrittenNumbers, isExcludedContext, detectNumbers } = require('../../content/number-detector.js');
 
 test('detectNumericNumbers finds number in text', () => {
   const result = detectNumericNumbers('The car was driving 50 km/h');
@@ -110,5 +110,27 @@ test('isExcludedContext does not exclude regular price numbers', () => {
   const match = { value: 50, startIndex: 10, endIndex: 12 };
   const result = isExcludedContext('Price is 50', match);
   expect(result).toBe(false);
+});
+
+test('detectNumbers finds non-excluded numbers', () => {
+  const result = detectNumbers('Car was driving 50 km/h');
+  expect(result).toHaveLength(1);
+  expect(result[0].value).toBe(50);
+});
+
+test('detectNumbers excludes year numbers', () => {
+  const result = detectNumbers('Born in 2024');
+  expect(result).toHaveLength(0);
+});
+
+test('detectNumbers finds written numbers', () => {
+  const result = detectNumbers('She had three children');
+  expect(result).toHaveLength(1);
+  expect(result[0].value).toBe(3);
+});
+
+test('detectNumbers excludes time numbers', () => {
+  const result = detectNumbers('Meeting at 3:45 PM');
+  expect(result).toHaveLength(0);
 });
 

@@ -8,6 +8,37 @@ const { formatNumber } = require('./formatter.js');
 
 const processedNodes = new WeakSet();
 
+let observer;
+let debounceTimer;
+
+function debounceProcess() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    processPage();
+  }, 100);
+}
+
+function setupMutationObserver() {
+  observer = new MutationObserver((mutations) => {
+    let shouldProcess = false;
+    for (const mutation of mutations) {
+      if (mutation.addedNodes.length > 0) {
+        shouldProcess = true;
+        break;
+      }
+    }
+    if (shouldProcess) {
+      debounceProcess();
+    }
+  });
+  
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+}
+
 function processTextNode(textNode) {
   const text = textNode.textContent;
   const detectedNumbers = detectNumbers(text);

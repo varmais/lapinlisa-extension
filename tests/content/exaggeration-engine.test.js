@@ -1,4 +1,4 @@
-const { EXAGGERATION_RULES, selectRule, calculateMultiplier } = require('../../content/exaggeration-engine.js');
+const { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints } = require('../../content/exaggeration-engine.js');
 
 test('EXAGGERATION_RULES.speed.minMultiplier is 2.0', () => {
   expect(EXAGGERATION_RULES.speed.minMultiplier).toBe(2.0);
@@ -56,5 +56,29 @@ test('calculateMultiplier returns value in correct range for large age', () => {
   const multiplier = calculateMultiplier(ageRule, 'large', 80);
   expect(multiplier).toBeGreaterThanOrEqual(1.3); // 1.5 - 0.2
   expect(multiplier).toBeLessThanOrEqual(2.3); // 2.5 - 0.2
+});
+
+test('applyConstraints caps speed at maxValue', () => {
+  const speedRule = EXAGGERATION_RULES.speed;
+  const result = applyConstraints(350, speedRule);
+  expect(result).toBe(300);
+});
+
+test('applyConstraints caps age at maxValue', () => {
+  const ageRule = EXAGGERATION_RULES.age;
+  const result = applyConstraints(125, ageRule);
+  expect(result).toBe(120);
+});
+
+test('applyConstraints preserves decimals for prices', () => {
+  const priceRule = EXAGGERATION_RULES.price;
+  const result = applyConstraints(50.123, priceRule, 2);
+  expect(result).toBeCloseTo(50.12, 2);
+});
+
+test('applyConstraints ensures positive result', () => {
+  const generalRule = EXAGGERATION_RULES.general;
+  const result = applyConstraints(-10, generalRule);
+  expect(result).toBeGreaterThan(0);
 });
 

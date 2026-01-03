@@ -78,9 +78,33 @@ function calculateMultiplier(rule, magnitude, originalValue) {
   return multiplier;
 }
 
+function applyConstraints(result, rule, decimalPlaces = null) {
+  // Cap at maxValue if defined
+  if (rule.maxValue !== undefined && result > rule.maxValue) {
+    result = rule.maxValue;
+  }
+  
+  // Round to appropriate precision
+  if (decimalPlaces !== null && decimalPlaces >= 0) {
+    // Preserve decimal places for prices
+    result = Math.round(result * Math.pow(10, decimalPlaces)) / Math.pow(10, decimalPlaces);
+  } else {
+    // Round to integer for counts/quantities
+    result = Math.round(result);
+  }
+  
+  // Ensure result is positive
+  if (result < 0) {
+    result = 0;
+  }
+  
+  return result;
+}
+
 module.exports = {
   EXAGGERATION_RULES,
   selectRule,
-  calculateMultiplier
+  calculateMultiplier,
+  applyConstraints
 };
 

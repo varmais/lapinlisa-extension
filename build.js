@@ -57,3 +57,26 @@ if (watch) {
 copyFileSync('background/service-worker.js', 'dist/background/service-worker.js');
 console.log('Background service worker copied successfully');
 
+// Copy static assets
+function copyDir(src, dest) {
+  mkdirSync(dest, { recursive: true });
+  const entries = readdirSync(src);
+  for (const entry of entries) {
+    const srcPath = join(src, entry);
+    const destPath = join(dest, entry);
+    if (statSync(srcPath).isDirectory()) {
+      copyDir(srcPath, destPath);
+    } else {
+      copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+// Copy manifest.json
+copyFileSync('manifest.json', 'dist/manifest.json');
+console.log('Manifest.json copied successfully');
+
+// Copy icons directory
+copyDir('icons', 'dist/icons');
+console.log('Icons copied successfully');
+

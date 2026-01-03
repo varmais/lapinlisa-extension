@@ -95,9 +95,15 @@ function convertToWritten(value, language) {
   return String(intValue);
 }
 
+function convertWrittenNumber(originalWritten, newValue, language) {
+  // Simply convert the new numeric value to written form
+  return convertToWritten(newValue, language);
+}
+
 module.exports = {
   preserveFormat,
   preserveUnits,
-  convertToWritten
+  convertToWritten,
+  convertWrittenNumber
 };
 

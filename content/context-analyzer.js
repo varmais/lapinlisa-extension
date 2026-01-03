@@ -43,7 +43,18 @@ function findKeywords(text, match, contextWindow = 50) {
   return foundKeywords;
 }
 
+function classifyMagnitude(value) {
+  if (value <= 10) {
+    return 'small';
+  } else if (value <= 100) {
+    return 'medium';
+  } else {
+    return 'large';
+  }
+}
+
 module.exports = {
-  findKeywords
+  findKeywords,
+  classifyMagnitude
 };
 

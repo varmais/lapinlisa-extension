@@ -77,3 +77,24 @@ test('analyzeContext returns general type when no keywords', () => {
   expect(result.type).toBe('general');
 });
 
+test('analyzeContext infers speed context from driving word', () => {
+  const detectedNumber = {
+    value: 50,
+    context: { fullText: 'Car driving 50 fast' },
+    position: { startIndex: 13, endIndex: 15 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.type).toBe('speed');
+  expect(result.confidence).toBeLessThan(0.8); // Lower confidence for inferred context
+});
+
+test('analyzeContext infers price context from costs word', () => {
+  const detectedNumber = {
+    value: 100,
+    context: { fullText: 'It costs 100 dollars' },
+    position: { startIndex: 9, endIndex: 12 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.type).toBe('price');
+});
+

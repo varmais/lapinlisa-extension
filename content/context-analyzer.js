@@ -9,6 +9,13 @@ const KEYWORDS = {
   distance: ['km', 'miles', 'meters', 'distance']
 };
 
+const SEMANTIC_INDICATORS = {
+  speed: ['driving', 'drives', 'drove', 'traveling', 'travels', 'moving', 'moves'],
+  price: ['costs', 'cost', 'paid', 'pays', 'price', 'priced', 'worth', 'buy', 'bought', 'sell', 'sold'],
+  quantity: ['has', 'have', 'had', 'owns', 'owned', 'contains', 'contained', 'includes', 'included'],
+  distance: ['away', 'from', 'to', 'traveled', 'travelled', 'journey']
+};
+
 function findKeywords(text, match, contextWindow = 50) {
   const start = Math.max(0, match.startIndex - contextWindow);
   const end = Math.min(text.length, match.endIndex + contextWindow);
@@ -88,6 +95,27 @@ function calculateConfidence(keywords) {
   return Math.min(1.0, confidence);
 }
 
+function findSemanticIndicators(text, position) {
+  // Extract 3-5 words before and after
+  const beforeText = text.substring(0, position.startIndex).trim();
+  const afterText = text.substring(position.endIndex).trim();
+  const beforeWords = beforeText.split(/\s+/).slice(-5);
+  const afterWords = afterText.split(/\s+/).slice(0, 5);
+  const allWords = [...beforeWords, ...afterWords].map(w => w.toLowerCase().replace(/[.,!?;:]$/, ''));
+  
+  const foundIndicators = [];
+  
+  for (const [type, indicators] of Object.entries(SEMANTIC_INDICATORS)) {
+    for (const indicator of indicators) {
+      if (allWords.includes(indicator.toLowerCase())) {
+        foundIndicators.push({ type, word: indicator });
+      }
+    }
+  }
+  
+  return foundIndicators;
+}
+
 function analyzeContext(detectedNumber) {
   const keywords = findKeywords(
     detectedNumber.context.fullText,
@@ -95,8 +123,23 @@ function analyzeContext(detectedNumber) {
     50
   );
   
-  const type = determineTypeFromKeywords(keywords);
-  const confidence = calculateConfidence(keywords);
+  let type = determineTypeFromKeywords(keywords);
+  let confidence = calculateConfidence(keywords);
+  
+  // If no keywords found, try semantic indicators
+  if (!type || confidence < 0.3) {
+    const semanticIndicators = findSemanticIndicators(
+      detectedNumber.context.fullText,
+      detectedNumber.position
+    );
+    
+    if (semanticIndicators.length > 0) {
+      type = semanticIndicators[0].type;
+      // Lower confidence for semantic inference vs keyword matching
+      confidence = Math.max(0.2, confidence + 0.3);
+    }
+  }
+  
   const magnitude = classifyMagnitude(detectedNumber.value);
   
   return {

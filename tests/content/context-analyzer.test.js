@@ -98,3 +98,33 @@ test('analyzeContext infers price context from costs word', () => {
   expect(result.type).toBe('price');
 });
 
+test('findKeywords finds multi-word keyword years old', () => {
+  const match = { startIndex: 4, endIndex: 6 };
+  const result = findKeywords('Age 30 years old', match);
+  expect(result.length).toBeGreaterThan(0);
+  expect(result.some(k => k.type === 'age' && k.text === 'years old')).toBe(true);
+});
+
+test('analyzeContext returns correct keywords array', () => {
+  const detectedNumber = {
+    value: 50,
+    context: { fullText: 'Speed 50 km/h' },
+    position: { startIndex: 6, endIndex: 8 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.keywords).toBeInstanceOf(Array);
+  expect(result.keywords.length).toBeGreaterThan(0);
+  expect(result.keywords).toContain('km/h');
+});
+
+test('analyzeContext confidence is between 0 and 1', () => {
+  const detectedNumber = {
+    value: 50,
+    context: { fullText: 'Speed 50 km/h' },
+    position: { startIndex: 6, endIndex: 8 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.confidence).toBeGreaterThanOrEqual(0);
+  expect(result.confidence).toBeLessThanOrEqual(1);
+});
+

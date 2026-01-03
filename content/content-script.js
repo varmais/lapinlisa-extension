@@ -11,14 +11,22 @@ const processedNodes = new WeakSet();
 let observer;
 let debounceTimer;
 
-function debounceProcess() {
+async function debounceProcess() {
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => {
-    processPage();
+  debounceTimer = setTimeout(async () => {
+    const enabled = await isExtensionEnabled();
+    if (enabled) {
+      processPage();
+    }
   }, 100);
 }
 
 function setupMutationObserver() {
+  // Disconnect existing observer if any
+  if (observer) {
+    observer.disconnect();
+  }
+  
   observer = new MutationObserver((mutations) => {
     let shouldProcess = false;
     for (const mutation of mutations) {
@@ -66,11 +74,13 @@ function replaceInTextNode(textNode, replacements) {
   }
   
   // Work backwards from end to preserve indices
+  // Sort replacements by position first to ensure correct order
+  const sortedReplacements = [...replacements].sort((a, b) => b.startIndex - a.startIndex);
+  
   const text = textNode.textContent;
   let newText = text;
   
-  for (let i = replacements.length - 1; i >= 0; i--) {
-    const replacement = replacements[i];
+  for (const replacement of sortedReplacements) {
     const before = newText.substring(0, replacement.startIndex);
     const after = newText.substring(replacement.endIndex);
     newText = before + replacement.replacement + after;
@@ -148,6 +158,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     } else {
       if (observer) {
         observer.disconnect();
+        observer = null;
       }
     }
   }

@@ -2,7 +2,11 @@
 // ABOUTME: Manages extension state (enabled/disabled) per tab
 
 function updateIcon(tabId, enabled) {
-  // Use relative paths (not getURL) for chrome.action.setIcon
+  if (!tabId) {
+    return;
+  }
+  
+  // Use relative paths for chrome.action.setIcon
   const iconPath = enabled
     ? {
         16: 'icons/icon-enabled-16.png',
@@ -17,45 +21,10 @@ function updateIcon(tabId, enabled) {
   
   // setIcon returns a Promise in MV3
   chrome.action.setIcon({tabId, path: iconPath}).catch((error) => {
-    // Silently fail if icon can't be set (e.g., tab doesn't exist)
-    // This is expected for some edge cases
-    if (error.message && !error.message.includes('No tab with id')) {
-      console.warn('Lapinlisä: Failed to set icon for tab', tabId, ':', error.message);
-    }
+    // Silently ignore errors - icons will use default from manifest
+    // Errors can occur for system pages or tabs that don't support icons
   });
 }
-
-// Initialize icon state for all tabs on startup
-chrome.runtime.onStartup.addListener(async () => {
-  try {
-    const tabs = await chrome.tabs.query({});
-    for (const tab of tabs) {
-      if (tab.id) {
-        const key = `tab_${tab.id}`;
-        const result = await chrome.storage.session.get([key]);
-        const enabled = result[key] ?? true;
-        updateIcon(tab.id, enabled);
-      }
-    }
-  } catch (error) {
-    console.warn('Lapinlisä: Error initializing icons on startup:', error);
-  }
-});
-
-// Update icon when tab is updated
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  // Only update icon when page is fully loaded
-  if (changeInfo.status === 'complete' && tab.id && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('chrome-extension://')) {
-    try {
-      const key = `tab_${tab.id}`;
-      const result = await chrome.storage.session.get([key]);
-      const enabled = result[key] ?? true;
-      updateIcon(tab.id, enabled);
-    } catch (error) {
-      console.warn('Lapinlisä: Error updating icon for tab', tabId, ':', error);
-    }
-  }
-});
 
 chrome.action.onClicked.addListener(async (tab) => {
   // Get current state for this tab

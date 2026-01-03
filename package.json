@@ -15,7 +15,8 @@
     "build:minify": "node build.js --minify",
     "build:sourcemap": "node build.js --sourcemap",
     "clean": "rm -rf dist",
-    "prebuild": "npm run clean"
+    "prebuild": "npm run clean",
+    "package": "npm run build && cd dist && zip -r ../lapinlisa-extension.zip ."
   },
   "keywords": [],
   "author": "",

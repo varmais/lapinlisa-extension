@@ -134,3 +134,48 @@ test('detectNumbers excludes time numbers', () => {
   expect(result).toHaveLength(0);
 });
 
+test('isExcludedContext excludes phone numbers', () => {
+  const match = { value: 123, startIndex: 10, endIndex: 13 };
+  const result = isExcludedContext('Call me at 123-456-7890', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext excludes numbers near phone words', () => {
+  const match = { value: 123, startIndex: 12, endIndex: 15 };
+  const result = isExcludedContext('My phone number is 123-456-7890', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext does not exclude regular numbers near phone word at distance', () => {
+  const match = { value: 50, startIndex: 0, endIndex: 2 };
+  const result = isExcludedContext('50 items phone number later', match);
+  expect(result).toBe(false);
+});
+
+test('detectNumbers extracts context before and after', () => {
+  const result = detectNumbers('The car was driving 50 km/h on the highway');
+  expect(result).toHaveLength(1);
+  expect(result[0].context.before).toBeTruthy();
+  expect(result[0].context.after).toBeTruthy();
+  expect(result[0].context.fullText).toBe('The car was driving 50 km/h on the highway');
+});
+
+test('detectNumbers extracts up to 5 words before number', () => {
+  const result = detectNumbers('One two three four five six seven 50 km/h');
+  expect(result).toHaveLength(1);
+  const beforeWords = result[0].context.before.split(/\s+/);
+  expect(beforeWords.length).toBeLessThanOrEqual(5);
+});
+
+test('detectNumbers extracts up to 5 words after number', () => {
+  const result = detectNumbers('Speed 50 one two three four five six seven');
+  expect(result).toHaveLength(1);
+  const afterWords = result[0].context.after.split(/\s+/);
+  expect(afterWords.length).toBeLessThanOrEqual(5);
+});
+
+test('detectNumbers excludes phone numbers', () => {
+  const result = detectNumbers('Call me at 123-456-7890');
+  expect(result).toHaveLength(0);
+});
+

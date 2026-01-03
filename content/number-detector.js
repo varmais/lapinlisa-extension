@@ -68,6 +68,14 @@ const ID_PATTERNS = [
   /\bid\s+\d+/i
 ];
 
+const PHONE_PATTERNS = [
+  /\+?\d{1,4}[\s.-]?\(?\d{1,4}\)?[\s.-]?\d{1,4}[\s.-]?\d{1,9}/,  // Common phone formats
+  /\d{3}[\s.-]?\d{3}[\s.-]?\d{4}/,  // US format: 123-456-7890
+  /\+\d{1,3}\s?\d{1,4}\s?\d{1,4}\s?\d{1,9}/,  // International format
+];
+
+const PHONE_WORDS = ['phone', 'telephone', 'mobile', 'cell', 'call'];
+
 const MONTH_NAMES = [
   'january', 'february', 'march', 'april', 'may', 'june',
   'july', 'august', 'september', 'october', 'november', 'december',
@@ -141,7 +149,39 @@ function isExcludedContext(text, match, contextWindow = 20) {
     }
   }
   
+  // Check for phone number patterns
+  for (const pattern of PHONE_PATTERNS) {
+    if (pattern.test(context)) {
+      return true;
+    }
+  }
+  
+  // Check for phone-related words
+  for (const phoneWord of PHONE_WORDS) {
+    if (contextLower.includes(phoneWord)) {
+      const phoneWordIndex = contextLower.indexOf(phoneWord);
+      const numberIndexInContext = match.startIndex - start;
+      const distance = Math.abs(phoneWordIndex - numberIndexInContext);
+      if (distance < 15) {
+        return true;
+      }
+    }
+  }
+  
   return false;
+}
+
+function extractWordsBefore(text, position, maxWords = 5) {
+  const beforeText = text.substring(0, position).trim();
+  const words = beforeText.split(/\s+/);
+  const startIndex = Math.max(0, words.length - maxWords);
+  return words.slice(startIndex).join(' ');
+}
+
+function extractWordsAfter(text, position, maxWords = 5) {
+  const afterText = text.substring(position).trim();
+  const words = afterText.split(/\s+/);
+  return words.slice(0, maxWords).join(' ');
 }
 
 function detectNumbers(text, options = {}) {
@@ -162,6 +202,8 @@ function detectNumbers(text, options = {}) {
           endIndex: match.endIndex
         },
         context: {
+          before: extractWordsBefore(text, match.startIndex, 5),
+          after: extractWordsAfter(text, match.endIndex, 5),
           fullText: text
         }
       });
@@ -182,6 +224,8 @@ function detectNumbers(text, options = {}) {
           endIndex: match.endIndex
         },
         context: {
+          before: extractWordsBefore(text, match.startIndex, 5),
+          after: extractWordsAfter(text, match.endIndex, 5),
           fullText: text
         }
       });
@@ -201,6 +245,8 @@ function detectNumbers(text, options = {}) {
           endIndex: match.endIndex
         },
         context: {
+          before: extractWordsBefore(text, match.startIndex, 5),
+          after: extractWordsAfter(text, match.endIndex, 5),
           fullText: text
         }
       });

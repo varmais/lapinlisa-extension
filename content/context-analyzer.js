@@ -150,9 +150,5 @@ function analyzeContext(detectedNumber) {
   };
 }
 
-module.exports = {
-  findKeywords,
-  classifyMagnitude,
-  analyzeContext
-};
+export { findKeywords, classifyMagnitude, analyzeContext };
 

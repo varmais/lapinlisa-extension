@@ -66,8 +66,21 @@ function selectRule(context) {
   return EXAGGERATION_RULES[type] || EXAGGERATION_RULES.general;
 }
 
+function calculateMultiplier(rule, magnitude, originalValue) {
+  // Base multiplier: random between minMultiplier and maxMultiplier
+  const baseMultiplier = rule.minMultiplier + 
+    (Math.random() * (rule.maxMultiplier - rule.minMultiplier));
+  
+  // Add magnitude adjustment
+  const adjustment = rule.magnitudeAdjustment[magnitude] || 0;
+  const multiplier = baseMultiplier + adjustment;
+  
+  return multiplier;
+}
+
 module.exports = {
   EXAGGERATION_RULES,
-  selectRule
+  selectRule,
+  calculateMultiplier
 };
 

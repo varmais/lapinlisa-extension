@@ -46,6 +46,41 @@ function replaceInTextNode(textNode, replacements) {
   textNode.textContent = newText;
 }
 
+function getAllTextNodes(root) {
+  const textNodes = [];
+  const walker = document.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT,
+    {
+      acceptNode: (node) => {
+        // Exclude script, style, code, pre elements
+        const parent = node.parentElement;
+        if (parent && ['SCRIPT', 'STYLE', 'CODE', 'PRE'].includes(parent.tagName)) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    }
+  );
+  
+  let node;
+  while (node = walker.nextNode()) {
+    textNodes.push(node);
+  }
+  
+  return textNodes;
+}
+
+function processPage() {
+  const textNodes = getAllTextNodes(document.body);
+  for (const textNode of textNodes) {
+    const replacements = processTextNode(textNode);
+    if (replacements.length > 0) {
+      replaceInTextNode(textNode, replacements);
+    }
+  }
+}
+
 console.log('Lapinlisä content script loaded');
 
 // Check if extension is enabled for this tab

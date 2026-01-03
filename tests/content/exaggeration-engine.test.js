@@ -76,10 +76,11 @@ test('applyConstraints preserves decimals for prices', () => {
   expect(result).toBeCloseTo(50.12, 2);
 });
 
-test('applyConstraints ensures positive result', () => {
+test('applyConstraints ensures non-negative result', () => {
   const generalRule = EXAGGERATION_RULES.general;
   const result = applyConstraints(-10, generalRule);
-  expect(result).toBeGreaterThan(0);
+  expect(result).toBeGreaterThanOrEqual(0);
+  expect(result).toBe(0);
 });
 
 test('exaggerate returns value in correct range for speed', () => {

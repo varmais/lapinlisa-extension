@@ -8,6 +8,7 @@
     "storage"
   ],
   "background": {
+    "type": "module",
     "service_worker": "background/service-worker.js"
   },
   "action": {

@@ -1,10 +1,10 @@
 // ABOUTME: Main content script for Lapinlisä extension
 // ABOUTME: Coordinates number detection, context analysis, exaggeration, and formatting
 
-const { detectNumbers } = require('./number-detector.js');
-const { analyzeContext } = require('./context-analyzer.js');
-const { exaggerate } = require('./exaggeration-engine.js');
-const { formatNumber } = require('./formatter.js');
+import { detectNumbers } from './number-detector.js';
+import { analyzeContext } from './context-analyzer.js';
+import { exaggerate } from './exaggeration-engine.js';
+import { formatNumber } from './formatter.js';
 
 const processedNodes = new WeakSet();
 

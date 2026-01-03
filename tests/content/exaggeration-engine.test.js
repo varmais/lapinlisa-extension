@@ -1,3 +1,4 @@
+import { test, expect } from '@jest/globals';
 import { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints, exaggerate } from '../../content/exaggeration-engine.js';
 
 test('EXAGGERATION_RULES.speed.minMultiplier is 2.0', () => {

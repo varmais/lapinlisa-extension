@@ -1,3 +1,4 @@
+import { test, expect } from '@jest/globals';
 import { findKeywords, classifyMagnitude, analyzeContext } from '../../content/context-analyzer.js';
 
 test('findKeywords finds speed keyword', () => {

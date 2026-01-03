@@ -1,3 +1,4 @@
+import { test, expect } from '@jest/globals';
 import { detectNumericNumbers, detectWrittenNumbers, isExcludedContext, detectNumbers } from '../../content/number-detector.js';
 
 test('detectNumericNumbers finds number in text', () => {

@@ -1,3 +1,4 @@
+import { test, expect } from '@jest/globals';
 import { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } from '../../data/english-numbers.js';
 
 test('WRITTEN_TO_NUMERIC maps one to 1', () => {

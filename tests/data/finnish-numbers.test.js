@@ -1,3 +1,4 @@
+import { test, expect } from '@jest/globals';
 import { WRITTEN_TO_NUMERIC, NUMERIC_TO_WRITTEN } from '../../data/finnish-numbers.js';
 
 test('WRITTEN_TO_NUMERIC maps yksi to 1', () => {

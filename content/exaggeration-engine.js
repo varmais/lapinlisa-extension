@@ -110,11 +110,5 @@ function exaggerate(detectedNumber, context) {
   return result;
 }
 
-module.exports = {
-  EXAGGERATION_RULES,
-  selectRule,
-  calculateMultiplier,
-  applyConstraints,
-  exaggerate
-};
+export { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints, exaggerate };
 

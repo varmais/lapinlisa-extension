@@ -1,4 +1,4 @@
-const { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints } = require('../../content/exaggeration-engine.js');
+const { EXAGGERATION_RULES, selectRule, calculateMultiplier, applyConstraints, exaggerate } = require('../../content/exaggeration-engine.js');
 
 test('EXAGGERATION_RULES.speed.minMultiplier is 2.0', () => {
   expect(EXAGGERATION_RULES.speed.minMultiplier).toBe(2.0);
@@ -80,5 +80,35 @@ test('applyConstraints ensures positive result', () => {
   const generalRule = EXAGGERATION_RULES.general;
   const result = applyConstraints(-10, generalRule);
   expect(result).toBeGreaterThan(0);
+});
+
+test('exaggerate returns value in correct range for speed', () => {
+  const detectedNumber = { value: 50 };
+  const context = { type: 'speed', magnitude: 'medium' };
+  const results = [];
+  
+  for (let i = 0; i < 10; i++) {
+    const result = exaggerate(detectedNumber, context);
+    results.push(result);
+    expect(result).toBeGreaterThanOrEqual(110); // 50 * 2.2
+    expect(result).toBeLessThanOrEqual(220); // 50 * 4.2
+    expect(result).toBeLessThanOrEqual(300); // maxValue cap
+  }
+  
+  // Verify randomness - at least some variation
+  const uniqueValues = new Set(results.map(r => Math.round(r)));
+  expect(uniqueValues.size).toBeGreaterThan(1);
+});
+
+test('exaggerate returns value capped at maxValue for age', () => {
+  const detectedNumber = { value: 30 };
+  const context = { type: 'age', magnitude: 'medium' };
+  const results = [];
+  
+  for (let i = 0; i < 10; i++) {
+    const result = exaggerate(detectedNumber, context);
+    results.push(result);
+    expect(result).toBeLessThanOrEqual(120); // maxValue cap
+  }
 });
 

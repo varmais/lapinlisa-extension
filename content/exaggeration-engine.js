@@ -101,10 +101,20 @@ function applyConstraints(result, rule, decimalPlaces = null) {
   return result;
 }
 
+function exaggerate(detectedNumber, context) {
+  const rule = selectRule(context);
+  const magnitude = context.magnitude;
+  const multiplier = calculateMultiplier(rule, magnitude, detectedNumber.value);
+  let result = detectedNumber.value * multiplier;
+  result = applyConstraints(result, rule);
+  return result;
+}
+
 module.exports = {
   EXAGGERATION_RULES,
   selectRule,
   calculateMultiplier,
-  applyConstraints
+  applyConstraints,
+  exaggerate
 };
 

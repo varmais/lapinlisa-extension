@@ -53,8 +53,63 @@ function classifyMagnitude(value) {
   }
 }
 
+function determineTypeFromKeywords(keywords) {
+  if (keywords.length === 0) {
+    return null;
+  }
+  
+  // Get the closest keyword (first in sorted array)
+  return keywords[0].type;
+}
+
+function calculateConfidence(keywords) {
+  if (keywords.length === 0) {
+    return 0;
+  }
+  
+  // Base confidence on number of keywords and their proximity
+  const closestKeyword = keywords[0];
+  let confidence = 0.5; // Base confidence
+  
+  // Increase confidence for closer keywords
+  if (closestKeyword.distance < 10) {
+    confidence += 0.3;
+  } else if (closestKeyword.distance < 20) {
+    confidence += 0.2;
+  } else if (closestKeyword.distance < 30) {
+    confidence += 0.1;
+  }
+  
+  // Increase confidence for multiple matching keywords
+  if (keywords.length > 1) {
+    confidence += Math.min(0.2, keywords.length * 0.05);
+  }
+  
+  return Math.min(1.0, confidence);
+}
+
+function analyzeContext(detectedNumber) {
+  const keywords = findKeywords(
+    detectedNumber.context.fullText,
+    detectedNumber.position,
+    50
+  );
+  
+  const type = determineTypeFromKeywords(keywords);
+  const confidence = calculateConfidence(keywords);
+  const magnitude = classifyMagnitude(detectedNumber.value);
+  
+  return {
+    type: type || 'general',
+    confidence,
+    keywords: keywords.map(k => k.text),
+    magnitude
+  };
+}
+
 module.exports = {
   findKeywords,
-  classifyMagnitude
+  classifyMagnitude,
+  analyzeContext
 };
 

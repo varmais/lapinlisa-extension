@@ -1,4 +1,4 @@
-const { findKeywords, classifyMagnitude } = require('../../content/context-analyzer.js');
+const { findKeywords, classifyMagnitude, analyzeContext } = require('../../content/context-analyzer.js');
 
 test('findKeywords finds speed keyword', () => {
   const match = { startIndex: 20, endIndex: 22 };
@@ -42,5 +42,38 @@ test('classifyMagnitude returns medium for 100', () => {
 
 test('classifyMagnitude returns large for 101', () => {
   expect(classifyMagnitude(101)).toBe('large');
+});
+
+test('analyzeContext returns speed type for speed context', () => {
+  const detectedNumber = {
+    value: 50,
+    context: { fullText: 'Speed 50 km/h' },
+    position: { startIndex: 6, endIndex: 8 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.type).toBe('speed');
+  expect(result.confidence).toBeGreaterThan(0);
+  expect(result.magnitude).toBe('medium');
+});
+
+test('analyzeContext returns age type for age context', () => {
+  const detectedNumber = {
+    value: 30,
+    context: { fullText: 'Age 30 years old' },
+    position: { startIndex: 4, endIndex: 6 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.type).toBe('age');
+  expect(result.magnitude).toBe('medium');
+});
+
+test('analyzeContext returns general type when no keywords', () => {
+  const detectedNumber = {
+    value: 10,
+    context: { fullText: 'Just 10 here' },
+    position: { startIndex: 5, endIndex: 7 }
+  };
+  const result = analyzeContext(detectedNumber);
+  expect(result.type).toBe('general');
 });
 

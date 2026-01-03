@@ -1,8 +1,8 @@
 // ABOUTME: Preserves formatting when replacing numbers
 // ABOUTME: Handles units, currency, and written number conversions
 
-const { NUMERIC_TO_WRITTEN: EN_NUMERIC_TO_WRITTEN } = require('../data/english-numbers.js');
-const { NUMERIC_TO_WRITTEN: FI_NUMERIC_TO_WRITTEN } = require('../data/finnish-numbers.js');
+import { NUMERIC_TO_WRITTEN as EN_NUMERIC_TO_WRITTEN } from '../data/english-numbers.js';
+import { NUMERIC_TO_WRITTEN as FI_NUMERIC_TO_WRITTEN } from '../data/finnish-numbers.js';
 
 function preserveFormat(originalText, newValue) {
   // Detect decimal places
@@ -120,11 +120,5 @@ function formatNumber(detectedNumber, exaggeratedValue) {
   }
 }
 
-module.exports = {
-  preserveFormat,
-  preserveUnits,
-  convertToWritten,
-  convertWrittenNumber,
-  formatNumber
-};
+export { preserveFormat, preserveUnits, convertToWritten, convertWrittenNumber, formatNumber };
 

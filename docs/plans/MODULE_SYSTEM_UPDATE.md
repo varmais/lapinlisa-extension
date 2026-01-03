@@ -574,29 +574,78 @@ export default {
 
 ### Task 6.3: Verify No CommonJS Remnants
 
-**Goal:** Ensure no CommonJS code remains in the codebase.
+**Goal:** Ensure no CommonJS code remains in the codebase. Systematically check ALL JavaScript files.
 
-**Files to Check:**
-- All `.js` files in `content/`, `data/`, and `tests/`
+**Files to Check (Complete List):**
+
+**Content Scripts:**
+- `content/content-script.js`
+- `content/number-detector.js`
+- `content/context-analyzer.js`
+- `content/exaggeration-engine.js`
+- `content/formatter.js`
+
+**Data Files:**
+- `data/english-numbers.js`
+- `data/finnish-numbers.js`
+
+**Background:**
+- `background/service-worker.js` (check if it uses modules - if not, no conversion needed)
+
+**Configuration:**
+- `jest.config.js` (should already be ES module)
+
+**Test Files:**
+- `tests/example.test.js`
+- `tests/data/english-numbers.test.js`
+- `tests/data/finnish-numbers.test.js`
+- `tests/content/number-detector.test.js`
+- `tests/content/context-analyzer.test.js`
+- `tests/content/exaggeration-engine.test.js`
+- `tests/content/formatter.test.js`
 
 **Steps:**
-1. Search for `require(` in all JS files:
-   - `grep -r "require(" content/ data/ tests/`
-   - Or use your editor's search
-2. Search for `module.exports` in all JS files:
-   - `grep -r "module.exports" content/ data/ tests/`
-3. If any are found:
-   - Convert them to ES module syntax
-   - Re-run tests
+1. **Systematically check each file** from the list above:
+   - Open each file
+   - Look for `require(` statements
+   - Look for `module.exports` statements
+   - Verify all imports use `import` syntax
+   - Verify all exports use `export` syntax
+
+2. **Use grep to find any remaining CommonJS:**
+   ```bash
+   # Search for require statements (excluding node_modules and .git)
+   find . -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" -exec grep -l "require(" {} \;
+   
+   # Search for module.exports (excluding node_modules and .git)
+   find . -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" -exec grep -l "module.exports" {} \;
+   ```
+
+3. **For each file found with CommonJS:**
+   - Convert `require()` to `import` statements
+   - Convert `module.exports` to `export` statements
+   - Update import paths if needed (relative paths from each file)
+   - Verify export names match import names
+
+4. **Special cases:**
+   - **Background service worker**: If it doesn't use any modules (no imports/exports), it doesn't need conversion. Service workers can use ES modules if needed, but if it's standalone code, leave it as is.
+   - **Jest config**: Should already be ES module (`export default`)
+
+5. **After conversion:**
+   - Run `npm test` to verify tests still pass
+   - Check for any syntax errors
    - Commit fixes
 
-**Exceptions:**
-- `jest.config.js` should use ES modules (already converted)
-- Background service worker (`background/service-worker.js`) - check if it needs conversion (it might not, service workers can use ES modules too)
-
 **Testing:**
-- Run grep/search commands
-- **Expected**: No `require(` or `module.exports` found (except possibly in background service worker if we're not converting it)
+- Run the grep commands above
+- **Expected**: No `require(` or `module.exports` found in source files
+- **Exception**: Background service worker may not need conversion if it doesn't use modules
+- Manually verify each file from the list above uses ES modules
+
+**Common Issues:**
+- Files in comments or documentation mentioning CommonJS (these are fine)
+- Background service worker that doesn't use modules (no conversion needed)
+- Test files that weren't converted (need conversion)
 
 **Commit:** `chore: remove remaining CommonJS code`
 

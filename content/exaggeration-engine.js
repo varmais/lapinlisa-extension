@@ -61,7 +61,13 @@ const EXAGGERATION_RULES = {
   }
 };
 
+function selectRule(context) {
+  const type = context.type || 'general';
+  return EXAGGERATION_RULES[type] || EXAGGERATION_RULES.general;
+}
+
 module.exports = {
-  EXAGGERATION_RULES
+  EXAGGERATION_RULES,
+  selectRule
 };
 

@@ -1,4 +1,4 @@
-const { detectNumericNumbers, detectWrittenNumbers } = require('../../content/number-detector.js');
+const { detectNumericNumbers, detectWrittenNumbers, isExcludedContext } = require('../../content/number-detector.js');
 
 test('detectNumericNumbers finds number in text', () => {
   const result = detectNumericNumbers('The car was driving 50 km/h');
@@ -50,5 +50,29 @@ test('detectWrittenNumbers handles case-insensitive matching', () => {
   const result = detectWrittenNumbers('She had THREE children', 'en');
   expect(result).toHaveLength(1);
   expect(result[0].value).toBe(3);
+});
+
+test('isExcludedContext excludes year numbers', () => {
+  const match = { value: 2024, startIndex: 9, endIndex: 13 };
+  const result = isExcludedContext('Born in 2024', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext excludes date format numbers', () => {
+  const match = { value: 15, startIndex: 0, endIndex: 2 };
+  const result = isExcludedContext('15/01/2024', match);
+  expect(result).toBe(true);
+});
+
+test('isExcludedContext does not exclude regular numbers', () => {
+  const match = { value: 50, startIndex: 12, endIndex: 14 };
+  const result = isExcludedContext('Speed was 50 km/h', match);
+  expect(result).toBe(false);
+});
+
+test('isExcludedContext excludes numbers near month names', () => {
+  const match = { value: 15, startIndex: 8, endIndex: 10 };
+  const result = isExcludedContext('January 15, 2024', match);
+  expect(result).toBe(true);
 });
 

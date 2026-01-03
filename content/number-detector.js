@@ -45,8 +45,58 @@ function detectWrittenNumbers(text, language = 'en') {
   return matches;
 }
 
+const YEAR_PATTERN = /(19|20)\d{2}/;
+const DATE_PATTERNS = [
+  /\d{1,2}\/\d{1,2}\/\d{2,4}/,  // 15/01/2024
+  /\d{4}-\d{2}-\d{2}/,          // 2024-01-15
+];
+
+const MONTH_NAMES = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
+  'jan', 'feb', 'mar', 'apr', 'may', 'jun',
+  'jul', 'aug', 'sep', 'oct', 'nov', 'dec'
+];
+
+function isExcludedContext(text, match, contextWindow = 20) {
+  const start = Math.max(0, match.startIndex - contextWindow);
+  const end = Math.min(text.length, match.endIndex + contextWindow);
+  const context = text.substring(start, end);
+  const contextLower = context.toLowerCase();
+  
+  // Check for year patterns (1900-2100)
+  if (match.value >= 1900 && match.value <= 2100 && match.originalText.length === 4) {
+    if (YEAR_PATTERN.test(match.originalText)) {
+      return true;
+    }
+  }
+  
+  // Check for date format patterns
+  for (const pattern of DATE_PATTERNS) {
+    if (pattern.test(context)) {
+      return true;
+    }
+  }
+  
+  // Check for month names near the number
+  for (const month of MONTH_NAMES) {
+    if (contextLower.includes(month)) {
+      // Check if month is within reasonable distance of the number
+      const monthIndex = contextLower.indexOf(month);
+      const numberIndexInContext = match.startIndex - start;
+      const distance = Math.abs(monthIndex - numberIndexInContext);
+      if (distance < 15) {
+        return true;
+      }
+    }
+  }
+  
+  return false;
+}
+
 module.exports = {
   detectNumericNumbers,
-  detectWrittenNumbers
+  detectWrittenNumbers,
+  isExcludedContext
 };
 

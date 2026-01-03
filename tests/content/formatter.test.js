@@ -94,3 +94,15 @@ test('formatNumber formats numeric number with currency', () => {
   expect(result).toBe('€127');
 });
 
+test('preserveUnits handles currency after number', () => {
+  expect(preserveUnits('50€', 127)).toBe('127€');
+});
+
+test('preserveUnits handles currency with space', () => {
+  expect(preserveUnits('50 €', 127)).toBe('127 €');
+});
+
+test('preserveFormat handles numbers without decimals correctly', () => {
+  expect(preserveFormat('100', 250)).toBe('250');
+});
+

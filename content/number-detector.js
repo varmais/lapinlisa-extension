@@ -5,7 +5,9 @@ import { WRITTEN_TO_NUMERIC as EN_WRITTEN_TO_NUMERIC } from '../data/english-num
 import { WRITTEN_TO_NUMERIC as FI_WRITTEN_TO_NUMERIC } from '../data/finnish-numbers.js';
 
 // Pre-compile regex patterns for performance
-const NUMERIC_PATTERN = /\d+([.,]\d+)?/g;
+// Updated to handle thousand separators (space or comma) and decimal separators (dot or comma)
+// It captures the full number string, including separators.
+const NUMERIC_PATTERN = /(?<!\d)[+-]?(?:\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,]\d+)?(?!\d)/g;
 
 // Pre-compile written number patterns for each language
 const EN_WRITTEN_PATTERN = (() => {
@@ -25,43 +27,31 @@ function detectNumericNumbers(text) {
   let match;
   
   while ((match = NUMERIC_PATTERN.exec(text)) !== null) {
-    const matchedText = match[0];
+    const originalText = match[0];
     let value;
-    
-    // Handle thousand separators vs decimal separators
-    // US format: "1,234.56" (comma = thousand, period = decimal)
-    // European format: "1.234,56" (period = thousand, comma = decimal)
-    // We detect based on pattern: if comma is followed by exactly 3 digits, it's likely a thousand separator
-    // If comma is followed by 1-2 digits, it's likely a decimal separator
-    
-    if (matchedText.includes(',')) {
-      // Split by comma to analyze
-      const parts = matchedText.split(',');
-      const lastPart = parts[parts.length - 1];
-      
-      // If last part after comma is 3 digits, it's likely a thousand separator
-      // If last part is 1-2 digits, it's likely a decimal separator
-      if (lastPart.length === 3 && /^\d{3}$/.test(lastPart) && parts.length > 1) {
-        // Thousand separator: remove all commas
-        value = parseFloat(matchedText.replace(/,/g, ''));
-      } else if (lastPart.length <= 2 && /^\d{1,2}$/.test(lastPart)) {
-        // Decimal separator: replace comma with dot
-        value = parseFloat(matchedText.replace(',', '.'));
-      } else {
-        // Ambiguous case: try thousand separator first (US format is more common)
-        // Remove commas and parse
-        value = parseFloat(matchedText.replace(/,/g, ''));
-      }
+    let decimalPlaces = 0;
+
+    // Determine if comma is a thousand separator or decimal separator
+    // Heuristic: if a comma is followed by exactly three digits, it's a thousand separator.
+    // Otherwise, it's likely a decimal separator (e.g., in European formats).
+    if (originalText.includes(',') && !originalText.match(/,\d{3}(?!\d)/)) {
+      // Treat comma as decimal separator
+      value = parseFloat(originalText.replace('.', '').replace(',', '.'));
+      const decimalMatch = originalText.match(/,(\d+)/);
+      decimalPlaces = decimalMatch ? decimalMatch[1].length : 0;
     } else {
-      // No comma, parse normally
-      value = parseFloat(matchedText);
+      // Treat comma as thousand separator, dot as decimal
+      value = parseFloat(originalText.replace(/,/g, ''));
+      const decimalMatch = originalText.match(/\.(\d+)/);
+      decimalPlaces = decimalMatch ? decimalMatch[1].length : 0;
     }
-    
+
     matches.push({
       value: value,
-      originalText: matchedText,
+      originalText: originalText,
       startIndex: match.index,
-      endIndex: match.index + matchedText.length
+      endIndex: match.index + originalText.length,
+      decimalPlaces: decimalPlaces // Store detected decimal places
     });
   }
   
@@ -244,6 +234,7 @@ function detectNumbers(text, options = {}) {
         originalText: match.originalText,
         isWritten: false,
         language: language,
+        decimalPlaces: match.decimalPlaces || 0,
         position: {
           startIndex: match.startIndex,
           endIndex: match.endIndex

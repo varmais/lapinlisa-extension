@@ -80,9 +80,9 @@ function processTextNode(textNode) {
       contextCache.set(cacheKey, context);
     }
     
-    // Extract decimal places from original text for precision preservation
-    const decimalMatch = detected.originalText.match(/[.,](\d+)/);
-    const decimalPlaces = decimalMatch ? decimalMatch[1].length : null;
+    // Use decimal places from detected number (or extract from original text as fallback)
+    const decimalPlaces = detected.decimalPlaces !== undefined ? detected.decimalPlaces : 
+      (detected.originalText.match(/[.,](\d+)/) ? detected.originalText.match(/[.,](\d+)/)[1].length : null);
     
     const exaggeratedValue = exaggerate(detected, context, decimalPlaces);
     const formatted = formatNumber(detected, exaggeratedValue);

@@ -72,7 +72,10 @@ function preserveUnits(originalText, newValue) {
   const currencySymbols = ['€', '$', '£'];
   const isCurrency = currencySymbols.some(symbol => unitPart.includes(symbol));
   
-  if (isCurrency && originalText.startsWith(unitPart)) {
+  // Check if currency is before the number
+  const currencyBeforeNumber = currencySymbols.some(symbol => originalText.startsWith(symbol));
+  
+  if (isCurrency && currencyBeforeNumber) {
     // Currency before number: €50
     return unitPart + newValueStr;
   } else if (isCurrency && originalText.includes(unitPart)) {

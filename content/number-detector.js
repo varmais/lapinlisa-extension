@@ -127,7 +127,7 @@ function isExcludedContext(text, match, contextWindow = 20) {
   const contextLower = context.toLowerCase();
   
   // Check for year patterns (1900-2100)
-  if (match.value >= 1900 && match.value <= 2100 && match.originalText.length === 4) {
+  if (match.value >= 1900 && match.value <= 2100 && match.originalText && match.originalText.length === 4) {
     if (YEAR_PATTERN.test(match.originalText)) {
       return true;
     }
@@ -172,10 +172,22 @@ function isExcludedContext(text, match, contextWindow = 20) {
     }
   }
   
-  // Check for URL patterns
+  // Check for URL patterns - need to check if number is within URL
+  // Check the full text, not just context, to catch URLs that span the context window
+  const fullTextContext = text.substring(Math.max(0, match.startIndex - 50), Math.min(text.length, match.endIndex + 50));
   for (const pattern of URL_PATTERNS) {
-    if (pattern.test(context)) {
-      return true;
+    if (pattern.test(fullTextContext)) {
+      // Check if the number is actually part of the URL (not just nearby)
+      const urlMatch = fullTextContext.match(/https?:\/\/[^\s]+/i) || fullTextContext.match(/www\.[^\s]+/i);
+      if (urlMatch) {
+        const urlStartInFullText = text.indexOf(urlMatch[0], Math.max(0, match.startIndex - 50));
+        if (urlStartInFullText !== -1) {
+          const urlEndInFullText = urlStartInFullText + urlMatch[0].length;
+          if (match.startIndex >= urlStartInFullText && match.endIndex <= urlEndInFullText) {
+            return true;
+          }
+        }
+      }
     }
   }
   
@@ -193,14 +205,20 @@ function isExcludedContext(text, match, contextWindow = 20) {
     }
   }
   
-  // Check for phone-related words
+  // Check for phone-related words - only exclude if number is part of phone pattern
   for (const phoneWord of PHONE_WORDS) {
     if (contextLower.includes(phoneWord)) {
       const phoneWordIndex = contextLower.indexOf(phoneWord);
       const numberIndexInContext = match.startIndex - start;
       const distance = Math.abs(phoneWordIndex - numberIndexInContext);
+      // Only exclude if close AND part of a phone number pattern
       if (distance < 15) {
-        return true;
+        // Check if there's a phone pattern that includes this number
+        for (const pattern of PHONE_PATTERNS) {
+          if (pattern.test(context)) {
+            return true;
+          }
+        }
       }
     }
   }
@@ -249,35 +267,58 @@ function detectNumbers(text, options = {}) {
   }
   
   // Detect written numbers for both languages
+  // Collect all written matches first to check for sequences
+  const allWrittenMatches = [];
   const enWrittenMatches = detectWrittenNumbers(text, 'en');
   for (const match of enWrittenMatches) {
     if (!isExcludedContext(text, match)) {
-      allMatches.push({
-        value: match.value,
-        originalText: match.originalText,
-        isWritten: true,
-        language: 'en',
-        position: {
-          startIndex: match.startIndex,
-          endIndex: match.endIndex
-        },
-        context: {
-          before: extractWordsBefore(text, match.startIndex, 5),
-          after: extractWordsAfter(text, match.endIndex, 5),
-          fullText: text
-        }
-      });
+      allWrittenMatches.push({...match, language: 'en'});
     }
   }
   
   const fiWrittenMatches = detectWrittenNumbers(text, 'fi');
   for (const match of fiWrittenMatches) {
     if (!isExcludedContext(text, match)) {
+      allWrittenMatches.push({...match, language: 'fi'});
+    }
+  }
+  
+  // Check for sequences of consecutive written numbers (like "One two three four five")
+  // If 3+ written numbers appear consecutively, exclude them as they're likely a sequence
+  const writtenSequences = new Set();
+  if (allWrittenMatches.length >= 3) {
+    // Sort by position
+    const sorted = [...allWrittenMatches].sort((a, b) => a.startIndex - b.startIndex);
+    for (let i = 0; i < sorted.length - 2; i++) {
+      // Check if we have 3+ consecutive written numbers
+      let consecutiveCount = 1;
+      let currentEnd = sorted[i].endIndex;
+      for (let j = i + 1; j < sorted.length; j++) {
+        // Check if next number starts within 5 characters of previous end (allowing for spaces)
+        if (sorted[j].startIndex <= currentEnd + 5) {
+          consecutiveCount++;
+          currentEnd = Math.max(currentEnd, sorted[j].endIndex);
+        } else {
+          break;
+        }
+      }
+      // If we found 3+ consecutive written numbers, mark them as sequence
+      if (consecutiveCount >= 3) {
+        for (let k = i; k < i + consecutiveCount; k++) {
+          writtenSequences.add(sorted[k].startIndex);
+        }
+      }
+    }
+  }
+  
+  // Add written numbers that are not part of sequences
+  for (const match of allWrittenMatches) {
+    if (!writtenSequences.has(match.startIndex)) {
       allMatches.push({
         value: match.value,
         originalText: match.originalText,
         isWritten: true,
-        language: 'fi',
+        language: match.language,
         position: {
           startIndex: match.startIndex,
           endIndex: match.endIndex
@@ -291,8 +332,14 @@ function detectNumbers(text, options = {}) {
     }
   }
   
-  // Sort by position in text
-  allMatches.sort((a, b) => a.position.startIndex - b.position.startIndex);
+  // Sort by position in text, but prioritize numeric numbers over written numbers at the same position
+  allMatches.sort((a, b) => {
+    if (a.position.startIndex !== b.position.startIndex) {
+      return a.position.startIndex - b.position.startIndex;
+    }
+    // If at same position, numeric numbers come first
+    return a.isWritten ? 1 : -1;
+  });
   
   return allMatches;
 }

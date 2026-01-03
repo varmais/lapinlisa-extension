@@ -43,11 +43,31 @@ function preserveFormat(originalText, newValue) {
 
 function preserveUnits(originalText, newValue) {
   // newValue can be a number or already formatted string
-  const newValueStr = typeof newValue === 'string' ? newValue : String(newValue);
+  // If it's a number, format it with the same decimal places as original
+  let newValueStr;
+  if (typeof newValue === 'string') {
+    newValueStr = newValue;
+  } else {
+    // Detect decimal places from original text
+    const decimalMatch = originalText.match(/[.,](\d+)/);
+    const decimalPlaces = decimalMatch ? decimalMatch[1].length : 0;
+    newValueStr = newValue.toFixed(decimalPlaces);
+  }
+  
+  // Currency symbols
+  const currencySymbols = ['€', '$', '£'];
+  
+  // Check if currency is before the number
+  const currencyBeforeNumber = currencySymbols.find(symbol => originalText.startsWith(symbol));
+  if (currencyBeforeNumber) {
+    // Currency before number: €50
+    return currencyBeforeNumber + newValueStr;
+  }
   
   // Extract units/currency from original text
   // Remove the number part to get the unit part
-  const numberPattern = /[\d.,\s]+/;
+  // Don't include spaces in the number pattern to preserve spacing
+  const numberPattern = /[\d.,]+/;
   const numberMatch = originalText.match(numberPattern);
   
   if (!numberMatch) {
@@ -68,18 +88,12 @@ function preserveUnits(originalText, newValue) {
   // Check if there was a space between number and unit
   const hasSpaceBeforeUnit = afterNumber.startsWith(' ');
   
-  // Currency symbols
-  const currencySymbols = ['€', '$', '£'];
+  // Check if it's a currency symbol
   const isCurrency = currencySymbols.some(symbol => unitPart.includes(symbol));
   
-  // Check if currency is before the number
-  const currencyBeforeNumber = currencySymbols.some(symbol => originalText.startsWith(symbol));
-  
-  if (isCurrency && currencyBeforeNumber) {
-    // Currency before number: €50
-    return unitPart + newValueStr;
-  } else if (isCurrency && originalText.includes(unitPart)) {
+  if (isCurrency) {
     // Currency after number: 50€ or 50 €
+    // Preserve the space if it was there originally
     return hasSpaceBeforeUnit ? newValueStr + ' ' + unitPart : newValueStr + unitPart;
   } else {
     // Unit after number with space: 50 km/h

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exclusion Heuristics Test - Lapinlisä</title>
+</head>
+<body>
+  <h1>Exclusion Heuristics Test Page</h1>
+  
+  <section>
+    <h2>Dates (Should be excluded)</h2>
+    <p>The event happened on January 15, 2024.</p>
+    <p>Date: 2024-01-15</p>
+    <p>Published: 15/01/2024</p>
+    <p>Year: 2024</p>
+    <p>Born in 1990.</p>
+  </section>
+  
+  <section>
+    <h2>Times (Should be excluded)</h2>
+    <p>The meeting is at 3:45 PM.</p>
+    <p>Time: 14:30</p>
+    <p>Schedule: 9:00 AM - 5:00 PM</p>
+    <p>Departure at 08:15.</p>
+  </section>
+  
+  <section>
+    <h2>URLs (Should be excluded)</h2>
+    <p>Visit https://example.com/page123</p>
+    <p>Link: http://test.org/item456</p>
+    <p>Website: www.example.com/product789</p>
+  </section>
+  
+  <section>
+    <h2>IDs (Should be excluded)</h2>
+    <p>ID: 12345</p>
+    <p>Product ID: ABC-123</p>
+    <p>Reference: id=98765</p>
+    <p>Order #45678</p>
+  </section>
+  
+  <section>
+    <h2>Phone Numbers (Should be excluded)</h2>
+    <p>Call +1-555-123-4567</p>
+    <p>Phone: 555-1234</p>
+    <p>Contact: +358 50 123 4567</p>
+  </section>
+  
+  <section>
+    <h2>Technical Content (Should be excluded)</h2>
+    <pre>Code example: var x = 42;</pre>
+    <code>Version 1.2.3</code>
+    <p>In <code>script.js</code> line 50</p>
+  </section>
+  
+  <section>
+    <h2>Legitimate Numbers (Should be processed)</h2>
+    <p>The car was driving 50 km/h.</p>
+    <p>Price: €29.99</p>
+    <p>There are 25 items in stock.</p>
+    <p>She is 35 years old.</p>
+    <p>Distance: 100 km</p>
+  </section>
+</body>
+</html>
+

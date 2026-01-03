@@ -2,6 +2,7 @@
 // ABOUTME: Manages extension state (enabled/disabled) per tab
 
 function updateIcon(tabId, enabled) {
+  // Use relative paths (not getURL) for chrome.action.setIcon
   const iconPath = enabled
     ? {
         16: 'icons/icon-enabled-16.png',
@@ -14,29 +15,45 @@ function updateIcon(tabId, enabled) {
         128: 'icons/icon-disabled-128.png'
       };
   
-  chrome.action.setIcon({tabId, path: iconPath});
+  // setIcon returns a Promise in MV3
+  chrome.action.setIcon({tabId, path: iconPath}).catch((error) => {
+    // Silently fail if icon can't be set (e.g., tab doesn't exist)
+    // This is expected for some edge cases
+    if (error.message && !error.message.includes('No tab with id')) {
+      console.warn('Lapinlisä: Failed to set icon for tab', tabId, ':', error.message);
+    }
+  });
 }
 
 // Initialize icon state for all tabs on startup
 chrome.runtime.onStartup.addListener(async () => {
-  const tabs = await chrome.tabs.query({});
-  for (const tab of tabs) {
-    if (tab.id) {
-      const key = `tab_${tab.id}`;
-      const result = await chrome.storage.session.get([key]);
-      const enabled = result[key] ?? true;
-      updateIcon(tab.id, enabled);
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (tab.id) {
+        const key = `tab_${tab.id}`;
+        const result = await chrome.storage.session.get([key]);
+        const enabled = result[key] ?? true;
+        updateIcon(tab.id, enabled);
+      }
     }
+  } catch (error) {
+    console.warn('Lapinlisä: Error initializing icons on startup:', error);
   }
 });
 
 // Update icon when tab is updated
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
-  if (changeInfo.status === 'complete' && tab.id) {
-    const key = `tab_${tab.id}`;
-    const result = await chrome.storage.session.get([key]);
-    const enabled = result[key] ?? true;
-    updateIcon(tab.id, enabled);
+  // Only update icon when page is fully loaded
+  if (changeInfo.status === 'complete' && tab.id && tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('chrome-extension://')) {
+    try {
+      const key = `tab_${tab.id}`;
+      const result = await chrome.storage.session.get([key]);
+      const enabled = result[key] ?? true;
+      updateIcon(tab.id, enabled);
+    } catch (error) {
+      console.warn('Lapinlisä: Error updating icon for tab', tabId, ':', error);
+    }
   }
 });
 
@@ -63,7 +80,7 @@ chrome.action.onClicked.addListener(async (tab) => {
     });
   } catch (error) {
     // Content script might not be loaded yet, that's okay
-    console.log('Could not send message to content script:', error);
+    console.log('LL: Could not send message to content script:', error);
   }
 });
 

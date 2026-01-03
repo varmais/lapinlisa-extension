@@ -55,7 +55,6 @@ function preserveUnits(originalText, newValue) {
   }
   
   const numberPart = numberMatch[0];
-  const trimmedNumberPart = numberPart.trim();
   
   // Find where the number ends in the original text
   const numberEndIndex = originalText.indexOf(numberPart) + numberPart.length;
